@@ -175,7 +175,7 @@ def load_and_train_new(path_to_df: str, path_to_params: str, path_to_save_model:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--mode', required=False, choices=['train_auto', 'train_manual', 'predict', 'test', 'auto'])
+    parser.add_argument('--mode', required=False, choices=['train_auto', 'train_manual', 'predict', 'test', 'auto', 'optimize'])
     parser.add_argument('--train_path', default='../data/training_data.csv')
     parser.add_argument('--predict_path', default='../data/predict_data.csv')
     parser.add_argument('--model_path', default='../models/model.pkl')
@@ -190,6 +190,10 @@ if __name__ == '__main__':
     parser.add_argument('--exclude_features', nargs='+', help='Список ознак для виключення з моделі через пробіл')
     parser.add_argument('--show_features', action='store_true', help='Показати доступні ознаки та вийти')
     parser.add_argument('--normalize_features', action='store_true', help='Нормалізувати числові ознаки')
+    # Модуль 2: Оптимізатор закупівель
+    parser.add_argument('--forecast_path', default='../data/forecast.xlsx', help='Прогноз попиту для оптимізатора')
+    parser.add_argument('--market_inputs_path', default='../data/market_inputs.xlsx', help='Ринкові продукти та політики')
+    parser.add_argument('--procurement_output', default=None, help='Шлях для збереження плану закупівлі')
     args = parser.parse_args()
 
     if args.show_features:
@@ -241,3 +245,8 @@ if __name__ == '__main__':
         load_and_predict(args.predict_path, args.model_path, feature_list, output_path, normalize=args.normalize_features)
         test_model_classic(model, df, feature_list, plot_save=args.plot_save, plot_name=f"auto_classic_{timestamp}")
         test_model_last_samples(model, df, feature_list, plot_save=args.plot_save, plot_name=f"auto_last_{timestamp}")
+
+    elif args.mode == 'optimize':
+        import optimizer
+        output_path = args.procurement_output or f"../data/procurement_plan_{timestamp}.xlsx"
+        optimizer.run_optimization(args.forecast_path, args.market_inputs_path, output_path)
